@@ -141,5 +141,5 @@ The collector is read-only. It retrieves information from Docker without startin
 
 ---
 
-**Project:** InfraAgent  
+**Project:** InfraAgent
 **Repository:** https://github.com/bezosonfleek/infra-agent
