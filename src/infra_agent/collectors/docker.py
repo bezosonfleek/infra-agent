@@ -2,6 +2,7 @@ import docker
 
 from infra_agent.domain.models import ContainerSnapshot
 
+
 def collect_containers() -> list[ContainerSnapshot]:
     client = docker.from_env()
 
@@ -10,15 +11,12 @@ def collect_containers() -> list[ContainerSnapshot]:
     snapshots = []
 
     for container in containers:
-        attrs  = container.attrs
-        state  = attrs["State"]
-        config = attrs["Config"]
+        attrs = container.attrs
+        state = attrs["State"]
 
         try:
             logs = tuple(
-                container.logs(tail=50)
-                .decode("utf-8", errors="replace")
-                .splitlines()
+                container.logs(tail=50).decode("utf-8", errors="replace").splitlines()
             )
         except docker.errors.APIError:
             logs = ()
@@ -26,7 +24,9 @@ def collect_containers() -> list[ContainerSnapshot]:
         snapshot = ContainerSnapshot(
             container_id=container.short_id,
             name=container.name,
-            image=container.image.tags[0] if container.image.tags else container.image.short_id,
+            image=container.image.tags[0]
+            if container.image.tags
+            else container.image.short_id,
             status=container.status,
             exit_code=state["ExitCode"],
             restart_count=attrs["RestartCount"],
